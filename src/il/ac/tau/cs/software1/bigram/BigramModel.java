@@ -5,6 +5,7 @@ import java.io.BufferedReader;
 import java.io.FileReader;
 import java.io.IOException;
 import java.io.Reader;
+import java.util.Arrays;
 import java.util.Locale;
 
 public class BigramModel {
@@ -23,9 +24,9 @@ public class BigramModel {
         mBigramCounts = buildCountsArray(fileName, mVocabulary);
     }
 
-    /////////////////////////////////////////////////////////////////////
+    ////////////////////////////////////////////////////////////////////
     // Helper methods - already implemented for you. Use them!
-    /////////////////////////////////////////////////////////////////////
+    ////////////////////////////////////////////////////////////////////
 
     /*
      * Converts a single token (a whitespace-free piece of text from the file)
@@ -75,9 +76,9 @@ public class BigramModel {
         return ELEMENT_NOT_FOUND;
     }
 
-    /////////////////////////////////////////////////////////////////////
+    ////////////////////////////////////////////////////////////////////
     // Questions 1 - 5: implement these
-    /////////////////////////////////////////////////////////////////////
+    ////////////////////////////////////////////////////////////////////
 
     /**
      * reads a text word by word, formats the word into bigram format
@@ -113,8 +114,9 @@ public class BigramModel {
     }
 
     private static boolean isWordInArray(String[] arr, String wordToSearch, int length) {
-        for (var word : arr) {
-            if (wordToSearch == word) {
+        for (int i = 0; i < length; i++) {
+            String word = arr[i];
+            if (wordToSearch.equals(word)) {
                 return true;
             }
         }
@@ -186,10 +188,10 @@ public class BigramModel {
         return false;
     }
 
-    /////////////////////////////////////////////////////////////////////
+    ////////////////////////////////////////////////////////////////////
     // Queries on the model - already implemented for you.
     // They start working once Questions 1 - 2 are done.
-    /////////////////////////////////////////////////////////////////////
+    ////////////////////////////////////////////////////////////////////
 
     /*
      * @pre: word is in lowercase
