@@ -8,7 +8,6 @@ import java.io.FileWriter;
 import java.io.IOException;
 import java.io.Reader;
 import java.io.StringReader;
-import java.util.Arrays;
 import java.util.Locale;
 
 public class BigramModel {
@@ -27,9 +26,9 @@ public class BigramModel {
         mBigramCounts = buildCountsArray(fileName, mVocabulary);
     }
 
-    ////////////////////////////////////////////////////
-    // Helper methods - already implemented for you. Use them!
-    ////////////////////////////////////////////////////
+    ////////////////////////////////////////////////////////////
+    // Helper methods - already implemented for you. Use them!//
+    ////////////////////////////////////////////////////////////
 
     /*
      * Converts a single token (a whitespace-free piece of text from the file)
@@ -79,21 +78,21 @@ public class BigramModel {
         return ELEMENT_NOT_FOUND;
     }
 
-    ////////////////////////////////////////////////////
-    // Questions 1 - 5: implement these
-    ////////////////////////////////////////////////////
+    //////////////////////////////////////
+    // Questions 1 - 5: implement these //
+    //////////////////////////////////////
 
     /**
-     * reads a text word by word, formats the word into bigram format
+     * reads a text word by word or line by line, formats text into bigram format
      * BigramWordReader
      */
-    private static class BigramWordReader implements Closeable {
+    private static class BigramReader implements Closeable {
         private BufferedReader reader;
         private String[] currentLine = null;
         private int currentIndex = 0;
         private static final String WORD_SEPARATOR = "\\s+";
 
-        public BigramWordReader(Reader reader) {
+        public BigramReader(Reader reader) {
             this.reader = new BufferedReader(reader);
         }
 
@@ -102,6 +101,13 @@ public class BigramModel {
             reader.close();
         }
 
+        /**
+         * reads the whole next line (formatted), invalid words are formatted as null
+         * returns null upon end of stream
+         * do not use in combination with readWord()
+         * 
+         * @throws IOException
+         */
         public String[] readLine() throws IOException {
             currentLine = null;
             String line = reader.readLine();
@@ -131,9 +137,9 @@ public class BigramModel {
         }
 
         /**
-         * reads the next word (formatted) or newline ("\n" always)
+         * reads the next word (formatted)
+         * returns null upon end of stream
          * 
-         * @return
          * @throws IOException
          */
         public String readWord() throws IOException {
@@ -168,15 +174,20 @@ public class BigramModel {
     public String[] buildVocabularyIndex(String fileName) throws IOException { // Question 1
         String[] dictionary = new String[MAX_VOCABULARY_SIZE];
         int count = 0;
-        try (BigramWordReader reader = new BigramWordReader(new FileReader(fileName))) {
+        // make dictionary
+        try (BigramReader reader = new BigramReader(new FileReader(fileName))) {
             String word;
             while ((word = reader.readWord()) != null) {
                 if (isWordInArray(dictionary, word, count))
                     continue;
                 dictionary[count] = word;
                 count++;
+                if (count == dictionary.length) {
+                    break;
+                }
             }
         }
+        // copy only required elements
         String[] returnValue = new String[count];
         for (int i = 0; i < count; i++) {
             returnValue[i] = dictionary[i];
@@ -192,7 +203,7 @@ public class BigramModel {
     public int[][] buildCountsArray(String fileName, String[] vocabulary) throws IOException { // Question 2
         int[][] returnValue = new int[vocabulary.length][vocabulary.length];
 
-        try (BigramWordReader reader = new BigramWordReader(new FileReader(fileName))) {
+        try (BigramReader reader = new BigramReader(new FileReader(fileName))) {
             String[] line;
             while ((line = reader.readLine()) != null) {
                 for (int i = 0; i < line.length - 1; i++) {
@@ -201,7 +212,10 @@ public class BigramModel {
                     if (prevWord != null && nextWord != null) {
                         int index1 = findIndex(vocabulary, prevWord);
                         int index2 = findIndex(vocabulary, nextWord);
-                        returnValue[index1][index2]++;
+                        // can happen when there are more words in the text than the dictionary can
+                        // handle
+                        if (index1 != -1 && index2 != -1)
+                            returnValue[index1][index2]++;
                     }
                 }
             }
@@ -246,8 +260,10 @@ public class BigramModel {
 
     private void loadVocabulary(String fileName) throws IOException {
         try (var reader = new BufferedReader(new FileReader(fileName + VOC_FILE_SUFFIX))) {
+            // parse first line
             String firstLine = reader.readLine();
             int size = Integer.parseInt(firstLine.split(" ")[0]);
+            // parse the vocabulary
             String[] vocabulary = new String[size];
             String line;
             while ((line = reader.readLine()) != null) {
@@ -261,7 +277,7 @@ public class BigramModel {
     }
 
     /**
-     * @pre loadVocabulary was called
+     * @pre: loadVocabulary was called
      */
     private void loadCounts(String filename) throws IOException {
         try (var reader = new BufferedReader(new FileReader(filename + COUNTS_FILE_SUFFIX))) {
@@ -297,14 +313,16 @@ public class BigramModel {
      * $ret = false
      */
     public boolean isLegalSentence(String sentence) { // Question 5
-        try (BigramWordReader reader = new BigramWordReader(new StringReader(sentence))) {
+        try (BigramReader reader = new BigramReader(new StringReader(sentence))) {
             String[] line;
             while ((line = reader.readLine()) != null) {
+                // if line is short, just make sure the word exists
                 if (line.length == 1) {
                     if (getWordIndex(line[0]) == -1)
                         return false;
                     continue;
                 }
+
                 for (int i = 0; i < line.length - 1; i++) {
                     String prevWord = line[i];
                     String nextWord = line[i + 1];
@@ -322,10 +340,10 @@ public class BigramModel {
         return true;
     }
 
-    ////////////////////////////////////////////////////
-    // Queries on the model - already implemented for you.
-    // They start working once Questions 1 - 2 are done.
-    ////////////////////////////////////////////////////
+    /////////////////////////////////////////////////////////
+    // Queries on the model - already implemented for you. //
+    // They start working once Questions 1 - 2 are done.   //
+    /////////////////////////////////////////////////////////
 
     /*
      * @pre: word is in lowercase

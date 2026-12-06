@@ -11,7 +11,7 @@ public class NaiveInventory implements Inventory {
 	private int count = 0;
 
 	private void ensureArraySize() {
-		if (count != items.length)
+		if (count < items.length)
 			return;
 		Collectible[] newArray = new Collectible[items.length * 2];
 		for (int i = 0; i < items.length; i++) {
